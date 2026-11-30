@@ -51,7 +51,7 @@ function Get-GroupKey([string]$id, [string]$size) {
 # стабільний числовий id групи (Prom очікує число)
 function Get-Hash([string]$s) {
     [long]$h = 0
-    foreach ($c in $s.ToCharArray()) { $h = ($h * 31 + [int]$c) % 2000000000 }
+    foreach ($c in $s.ToCharArray()) { $h = ($h * 31 + [int]$c) % 999999990 }
     return $h + 1
 }
 
