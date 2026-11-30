@@ -1,0 +1,36 @@
+name: Prom feed
+
+on:
+  schedule:
+    # кожні 2 години (Prom сам забирає фід раз на 4 години)
+    - cron: "15 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate feed
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force site | Out-Null
+          Set-Location site
+          ../make-feed.ps1 -Out prom.xml
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
